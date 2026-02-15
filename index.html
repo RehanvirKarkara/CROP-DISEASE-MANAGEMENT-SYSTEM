@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PBL Presentation | 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #020617; color: #f8fafc; font-family: sans-serif; scroll-behavior: smooth; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .gradient-text { background: linear-gradient(90deg, #60a5fa, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body>
+
+<main class="max-w-6xl mx-auto px-6 pt-24 pb-24 space-y-24">
+
+<!-- TITLE -->
+<section class="text-center">
+    <div class="inline-block px-4 py-1 border rounded-full text-slate-400 text-sm mb-6">
+        ID: 23FE10CSE00178
+    </div>
+
+    <h1 class="text-5xl font-extrabold mb-6 uppercase">
+        <span class="gradient-text">AI-Powered Crop Disease Management System</span>
+    </h1>
+
+    <p class="text-slate-400 max-w-2xl mx-auto italic text-lg leading-relaxed border-l-2 border-blue-500 pl-6 text-left">
+        A robust, scalable web-based Decision Support System that integrates AI-based plant disease diagnosis with secure traceability and actionable crop management recommendations to support farmers and improve agricultural productivity.
+    </p>
+</section>
+
+<!-- PROBLEM -->
+<section class="grid md:grid-cols-2 gap-10">
+    <div class="glass p-8 rounded-3xl border-l-4 border-blue-600">
+        <h2 class="text-2xl font-bold mb-4">Problem Statement</h2>
+        <p class="text-slate-400 text-justify">
+            Modern agriculture faces major productivity losses due to plant diseases. Existing solutions are expensive,
+            fragmented, or require expert interpretation. Small farmers lack access to affordable tools that quickly
+            identify diseases and provide actionable treatment recommendations.
+        </p>
+    </div>
+
+    <div class="space-y-6">
+        <div class="glass p-6 rounded-2xl">
+            <h3 class="text-blue-400 font-bold mb-2">Literature Review</h3>
+            <p class="text-slate-400 text-sm">
+                CNN-based disease detection has shown high accuracy in research. However, most systems lack accessibility,
+                real-time recommendations, and integration with farmer-friendly decision support tools.
+            </p>
+        </div>
+
+        <div class="glass p-6 rounded-2xl">
+            <h3 class="text-purple-400 font-bold mb-2">Research Gap & Innovation</h3>
+            <p class="text-slate-400 text-sm">
+                Our system provides an affordable web platform combining AI diagnosis, actionable treatment guidance,
+                and secure crop health traceability, making advanced precision agriculture accessible to small farmers.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section class="space-y-10">
+    <h2 class="text-3xl font-bold text-center">System Methodology</h2>
+
+    <div class="grid md:grid-cols-3 gap-8">
+
+        <div class="glass p-6 rounded-2xl text-center">
+            <i class="fas fa-database text-blue-500 text-3xl mb-3"></i>
+            <h3 class="font-bold mb-2">Dataset / Input</h3>
+            <p class="text-slate-400 text-sm">
+                PlantVillage Dataset (Kaggle) containing labeled images of healthy and diseased crop leaves.
+            </p>
+        </div>
+
+        <div class="glass p-6 rounded-2xl text-center">
+            <i class="fas fa-microchip text-purple-500 text-3xl mb-3"></i>
+            <h3 class="font-bold mb-2">Model</h3>
+            <p class="text-slate-400 text-sm">
+                Convolutional Neural Network (CNN) used for image classification and disease prediction.
+            </p>
+        </div>
+
+        <div class="glass p-6 rounded-2xl text-center">
+            <i class="fab fa-github text-green-500 text-3xl mb-3"></i>
+            <h3 class="font-bold mb-2">Live Demo</h3>
+            <a href="https://github.com/RehanvirKarkara/CROP-DISEASE-MANAGEMENT-SYSTEM"
+               target="_blank"
+               class="px-5 py-2 bg-green-600 rounded-full text-sm font-bold hover:bg-green-500">
+                VIEW CODE
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<!-- RESULTS -->
+<section class="glass p-10 rounded-3xl">
+    <h2 class="text-2xl font-bold text-center mb-10">Results & Analysis</h2>
+
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+        <canvas id="resultsChart"></canvas>
+
+        <div>
+            <div class="p-6 rounded-xl bg-white/5 flex justify-between items-center mb-4">
+                <span>Accuracy</span>
+                <span class="text-3xl text-blue-400 font-bold">88.32%</span>
+            </div>
+            <p class="text-slate-400 text-sm">
+                The CNN model accurately classifies plant diseases, enabling rapid detection and improved decision-making.
+                The system improves efficiency and accessibility compared to traditional methods.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- TEAM -->
+<section class="text-center">
+    <h2 class="text-xl font-bold mb-8">Academic Credits</h2>
+
+    <div class="flex flex-wrap justify-center gap-10">
+        <div class="glass px-10 py-6 rounded-2xl">
+            <p class="text-blue-400 text-sm">Project Guide</p>
+            <p class="font-bold text-lg">Prof. Vivek Singh Sikarwar</p>
+        </div>
+
+        <div class="glass px-10 py-6 rounded-2xl">
+            <p class="text-slate-400 text-sm">Team Member</p>
+            <p class="font-bold text-lg">Rehanvir Karkara</p>
+            <p class="text-slate-500 text-sm">23FE10CSE00178</p>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer class="text-center py-8 text-slate-500">
+    Manipal University Jaipur • Dept. of CSE • 2026
+</footer>
+
+<script>
+const ctx = document.getElementById('resultsChart');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Manual Detection', 'Existing Apps', 'Our AI System'],
+        datasets: [{
+            data: [65, 75, 88.32],
+            borderRadius: 10,
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+
+</body>
+</html>

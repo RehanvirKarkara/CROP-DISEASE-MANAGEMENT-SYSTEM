@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Crop Disease Management — PBL 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04100a;
+  --surface:rgba(255,255,255,0.032);
+  --surface-strong:rgba(255,255,255,0.055);
+  --border:rgba(255,255,255,0.07);
+  --border-accent:rgba(74,222,128,0.22);
+  --green:#4ade80;
+  --green-dim:rgba(74,222,128,0.14);
+  --amber:#fbbf24;
+  --amber-dim:rgba(251,191,36,0.13);
+  --teal:#2dd4bf;
+  --teal-dim:rgba(45,212,191,0.12);
+  --text:#f0fdf4;
+  --text-muted:#6b7280;
+  --text-mid:#9ca3af;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(74,222,128,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 80%, rgba(45,212,191,0.04) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 10% 60%, rgba(251,191,36,0.025) 0%, transparent 50%);
+  background-attachment:fixed;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(4,16,10,0.85);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(74,222,128,0.1);
+  padding:13px 32px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.nav-brand{display:flex;align-items:center;gap:12px}
+.nav-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,rgba(74,222,128,0.2),rgba(45,212,191,0.12));border:1px solid rgba(74,222,128,0.25);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.nav-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#fff;letter-spacing:0.01em;line-height:1.1}
+.nav-sub{font-size:9px;color:var(--text-muted);font-weight:500;letter-spacing:0.1em;margin-top:2px;text-transform:uppercase}
+.nav-links{display:flex;gap:24px}
+.nav-links a{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);text-decoration:none;transition:color 0.2s}
+.nav-links a:hover{color:var(--green)}
+
+/* ── TIMER ── */
+#timer{
+  position:fixed;bottom:24px;right:24px;z-index:200;
+  background:rgba(4,16,10,0.95);border:1.5px solid var(--green);
+  border-radius:16px;padding:10px 18px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 0 24px rgba(74,222,128,0.15);
+}
+.t-label{font-size:9px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;display:block}
+.t-time{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-0.03em;display:block;margin-top:2px;color:var(--green)}
+@keyframes flicker{0%,100%{background:rgba(4,16,10,0.95)}50%{background:rgba(120,20,20,0.8)}}
+.timer-warn{animation:flicker 0.9s infinite;border-color:#f87171!important}
+.timer-warn .t-time{color:#f87171!important}
+.timer-stop{background:rgba(120,20,20,0.9)!important;border-color:#f87171!important;animation:none}
+.timer-stop .t-time{color:#fca5a5!important}
+
+/* ── LAYOUT ── */
+.container{max-width:1080px;margin:0 auto;padding:0 28px}
+main{padding-top:148px;padding-bottom:100px}
+section{margin-bottom:90px}
+
+/* ── TYPOGRAPHY ── */
+h1{font-family:'Syne',sans-serif;font-size:clamp(38px,7vw,68px);font-weight:900;line-height:1.0;letter-spacing:-0.03em}
+h2{font-family:'Syne',sans-serif;font-size:clamp(22px,3.2vw,34px);font-weight:800;letter-spacing:-0.02em}
+h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:0.01em}
+
+.section-label{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;
+  color:var(--text-muted);margin-bottom:18px;
+}
+.section-label::before{content:'';display:block;width:18px;height:1px;background:rgba(74,222,128,0.4)}
+
+.gradient-text{
+  background:linear-gradient(105deg,#4ade80 0%,#2dd4bf 50%,#a3e635 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(74,222,128,0.2),rgba(45,212,191,0.2),transparent);margin:0 0 72px}
+
+/* ── GLASS CARDS ── */
+.glass{background:var(--surface);border:1px solid var(--border);border-radius:20px}
+.glass-strong{background:var(--surface-strong);border:1px solid var(--border-accent);border-radius:24px}
+.card{
+  padding:26px;border-radius:18px;
+  background:var(--surface);border:1px solid var(--border);
+  transition:background 0.22s,border-color 0.22s,transform 0.22s;
+}
+.card:hover{background:var(--surface-strong);border-color:rgba(74,222,128,0.25);transform:translateY(-2px)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.09em}
+.badge-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(74,222,128,0.25)}
+.badge-amber{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(251,191,36,0.25)}
+.badge-teal{background:var(--teal-dim);color:var(--teal);border:1px solid rgba(45,212,191,0.25)}
+
+/* ── METRICS ── */
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:36px 0 0}
+.metric{padding:22px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--border);text-align:center;transition:border-color 0.2s}
+.metric:hover{border-color:var(--border-accent)}
+.metric .val{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,38px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.metric .lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-top:7px}
+
+/* ── PIPELINE ── */
+.pipeline{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:4px 0 8px;flex-wrap:wrap}
+.pipe-step{text-align:center;padding:14px 16px;border-radius:14px;min-width:100px;flex-shrink:0;background:var(--surface);border:1px solid var(--border)}
+.pipe-step .ps-icon{font-size:20px;margin-bottom:7px;display:block}
+.pipe-step .ps-title{font-size:11px;font-weight:700;color:#e2e8f0}
+.pipe-step .ps-sub{font-size:10px;color:var(--text-muted);margin-top:3px}
+.pipe-arrow{color:rgba(74,222,128,0.35);font-size:16px;flex-shrink:0;font-weight:300}
+
+/* ── RESULT ROWS ── */
+.result-row{padding:17px 20px;border-radius:14px;background:var(--surface);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.result-row .rl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;color:var(--text-muted)}
+.result-row .rv{font-family:'Syne',sans-serif;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+
+/* ── TIMELINE ── */
+.tl-item{display:flex;gap:16px;padding-bottom:22px}
+.tl-item:last-child{padding-bottom:0}
+.tl-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.tl-dot{width:11px;height:11px;border-radius:50%;border:2px solid;flex-shrink:0;margin-top:3px}
+.tl-line{flex:1;width:1px;background:rgba(74,222,128,0.1);margin:4px 0}
+.tl-body p:first-child{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.tl-body p:last-child{font-size:13px;color:var(--text-muted);line-height:1.65}
+
+/* ── TEAM ── */
+.team-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.team-card{padding:30px 34px;border-radius:22px;min-width:185px;background:var(--surface);border:1px solid var(--border);text-align:center}
+.team-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;margin:0 auto 12px}
+
+/* ── GRIDS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.grid-5-3{display:grid;grid-template-columns:3fr 2fr;gap:26px;align-items:start}
+
+/* ── MISC ── */
+.tag{display:inline-block;padding:4px 11px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.09);color:var(--text-mid);margin:3px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:999px;font-size:10px;font-weight:800;text-decoration:none;text-transform:uppercase;letter-spacing:0.08em;transition:opacity 0.2s,transform 0.2s}
+.btn:hover{opacity:0.82;transform:translateY(-1px)}
+.btn-green{background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.3);color:#86efac}
+.ref-list{list-style:decimal;padding-left:20px}
+.ref-list li{font-size:13px;color:var(--text-muted);line-height:1.75;margin-bottom:8px}
+.ref-list li span{color:var(--text-mid)}
+
+/* ── HERO LEAF ACCENT ── */
+.leaf-bg{
+  position:absolute;right:-60px;top:50%;transform:translateY(-50%);
+  font-size:260px;opacity:0.035;user-select:none;pointer-events:none;line-height:1;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .grid-2,.grid-3,.grid-5-3{grid-template-columns:1fr}
+  .metrics-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+  .pipeline{flex-direction:column;align-items:flex-start}
+  .pipe-arrow{transform:rotate(90deg)}
+}
+
+footer{padding:36px;text-align:center;background:rgba(0,0,0,0.35);border-top:1px solid rgba(255,255,255,0.04)}
+footer p{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.25em;color:#1f2d25;margin:4px 0}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body onload="startTimer();initAnim()">
+
+<!-- TIMER -->
+<div id="timer">
+  <span style="font-size:18px">🌿</span>
+  <div>
+    <span class="t-label">Elapsed</span>
+    <span class="t-time" id="t-time">00:00</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-icon">🌾</div>
+    <div>
+      <div class="nav-title">AI Crop Disease Management</div>
+      <div class="nav-sub">PBL 2026 &bull; Dept. of CSE, Manipal University Jaipur</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#hero">Overview</a>
+    <a href="#problem">Problem</a>
+    <a href="#methodology">Methodology</a>
+    <a href="#results">Results</a>
+    <a href="#team">Team</a>
+  </div>
+</nav>
+
+<main>
+<div class="container">
+
+<!-- ─────────────── HERO ─────────────── -->
+<section id="hero" class="anim" style="position:relative;text-align:center;overflow:hidden;padding:20px 0 10px">
+  <div class="leaf-bg">🌿</div>
+  <div style="margin-bottom:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+    <span class="badge badge-green">🌱 PBL Project 2026</span>
+    <span class="badge badge-teal">Computer Vision &amp; Deep Learning</span>
+    <span class="badge badge-amber">88.32% Accuracy</span>
+  </div>
+  <h1>
+    <span class="gradient-text">AI-Powered</span><br>
+    Crop Disease<br>Management System
+  </h1>
+  <p style="font-size:15px;color:var(--text-muted);margin-top:20px;max-width:520px;margin-left:auto;margin-right:auto;line-height:1.75">
+    A deep learning–based Decision Support System that diagnoses plant diseases from images and delivers actionable crop management recommendations to farmers.
+  </p>
+  <div style="margin-top:28px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+    <a href="https://github.com/RehanvirKarkara/CROP-DISEASE-MANAGEMENT-SYSTEM" target="_blank" class="btn btn-green">
+      <span>⌥</span> GitHub Repository
+    </a>
+  </div>
+  <div class="metrics-grid" style="max-width:700px;margin:40px auto 0">
+    <div class="metric">
+      <div class="val" style="color:var(--green)">88.32<span style="font-size:0.5em">%</span></div>
+      <div class="lbl">Model Accuracy</div>
+    </div>
+    <div class="metric">
+      <div class="val" style="color:var(--teal)">38</div>
+      <div class="lbl">Disease Classes</div>
+    </div>
+    <div class="metric">
+      <div class="val" style="color:var(--amber)">10,849</div>
+      <div class="lbl">Training Images</div>
+    </div>
+    <div class="metric">
+      <div class="val" style="color:#c4b5fd">256<span style="font-size:0.4em">px</span></div>
+      <div class="lbl">Image Resolution</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─────────────── PROBLEM ─────────────── -->
+<section id="problem" class="anim">
+  <div class="section-label">01 — Problem Statement</div>
+  <div class="grid-5-3">
+    <div>
+      <h2>Why This Matters</h2>
+      <p style="color:var(--text-muted);font-size:15px;line-height:1.8;margin:18px 0 24px">
+        Modern agriculture faces significant productivity losses due to plant diseases. Existing solutions are expensive, fragmented, or require specialist interpretation. Small and marginal farmers lack access to affordable tools that quickly identify diseases and provide actionable treatment recommendations.
+      </p>
+      <div class="grid-2" style="gap:14px">
+        <div class="card">
+          <div style="font-size:24px;margin-bottom:10px">💸</div>
+          <h3>Expensive Diagnostics</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.6">Lab-based tests and agronomist visits are unaffordable for small farmers.</p>
+        </div>
+        <div class="card">
+          <div style="font-size:24px;margin-bottom:10px">🧩</div>
+          <h3>Fragmented Tools</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.6">No unified platform combining disease identification with treatment guidance.</p>
+        </div>
+        <div class="card">
+          <div style="font-size:24px;margin-bottom:10px">🕰️</div>
+          <h3>Delayed Diagnosis</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.6">Late identification leads to widespread crop loss and economic damage.</p>
+        </div>
+        <div class="card">
+          <div style="font-size:24px;margin-bottom:10px">📉</div>
+          <h3>Productivity Loss</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.6">Unmanaged diseases reduce yield substantially every growing season.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="glass-strong" style="padding:28px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-muted);margin-bottom:16px">Our Solution Objective</div>
+        <p style="font-size:14px;color:var(--text-mid);line-height:1.8;">
+          Build a robust, scalable <strong style="color:var(--text)">web-based Decision Support System</strong> that integrates AI-based plant disease diagnosis with secure traceability and actionable crop management recommendations to support farmers and improve agricultural productivity.
+        </p>
+        <div style="margin-top:22px;display:flex;flex-wrap:wrap;gap:7px">
+          <span class="tag">Deep Learning</span>
+          <span class="tag">Computer Vision</span>
+          <span class="tag">Streamlit</span>
+          <span class="tag">TensorFlow</span>
+          <span class="tag">NumPy</span>
+          <span class="tag">Pandas</span>
+          <span class="tag">Matplotlib</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─────────────── METHODOLOGY ─────────────── -->
+<section id="methodology" class="anim">
+  <div class="section-label">02 — Dataset &amp; Methodology</div>
+  <h2>How It Works</h2>
+
+  <!-- Dataset card -->
+  <div class="glass-strong" style="padding:26px;margin:24px 0 32px">
+    <div style="display:flex;align-items:flex-start;gap:28px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--green);margin-bottom:8px">Dataset</div>
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text)">PlantVillage Dataset</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">via Kaggle · Abdallah Ali</div>
+      </div>
+      <div style="display:flex;gap:22px;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:900;color:var(--amber)">38</div>
+          <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:3px">Directories</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:900;color:var(--teal)">10,849</div>
+          <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:3px">Images</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:900;color:var(--green)">256³</div>
+          <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-top:3px">Resolution (px)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-muted);margin-bottom:14px">Model Pipeline</div>
+  <div class="pipeline">
+    <div class="pipe-step" style="border-color:rgba(74,222,128,0.2)">
+      <span class="ps-icon">📸</span>
+      <div class="ps-title">Image Input</div>
+      <div class="ps-sub">Leaf photo upload</div>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" style="border-color:rgba(45,212,191,0.2)">
+      <span class="ps-icon">🔄</span>
+      <div class="ps-title">Preprocessing</div>
+      <div class="ps-sub">Resize to 256×256</div>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" style="border-color:rgba(251,191,36,0.2)">
+      <span class="ps-icon">🧠</span>
+      <div class="ps-title">CNN Model</div>
+      <div class="ps-sub">Feature extraction</div>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" style="border-color:rgba(74,222,128,0.2)">
+      <span class="ps-icon">🔬</span>
+      <div class="ps-title">Classification</div>
+      <div class="ps-sub">38 disease classes</div>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" style="border-color:rgba(45,212,191,0.2)">
+      <span class="ps-icon">📋</span>
+      <div class="ps-title">Recommendation</div>
+      <div class="ps-sub">Treatment output</div>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step" style="border-color:rgba(163,230,53,0.2)">
+      <span class="ps-icon">🌐</span>
+      <div class="ps-title">Streamlit UI</div>
+      <div class="ps-sub">Web interface</div>
+    </div>
+  </div>
+
+  <!-- Tech stack -->
+  <div class="grid-3" style="margin-top:26px">
+    <div class="card">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--green);margin-bottom:10px">Core Model</div>
+      <h3>Convolutional Neural Network (CNN)</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.65">Deep learning architecture designed for image recognition tasks — extracts spatial features hierarchically from leaf images to classify disease type.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--teal);margin-bottom:10px">ML Framework</div>
+      <h3>TensorFlow / Keras</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.65">Used for model training, evaluation, and deployment. Supports GPU-accelerated training and seamless model serialization for production use.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--amber);margin-bottom:10px">Web Interface</div>
+      <h3>Streamlit App</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.65">Python-native web framework enabling rapid deployment of the ML model with an intuitive UI accessible to farmers without technical expertise.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─────────────── RESULTS ─────────────── -->
+<section id="results" class="anim">
+  <div class="section-label">03 — Results &amp; Performance</div>
+  <div class="grid-5-3">
+    <div>
+      <h2>Model Performance</h2>
+      <p style="color:var(--text-muted);font-size:14px;line-height:1.75;margin:14px 0 22px">
+        Trained on the PlantVillage dataset across 38 disease categories, the CNN model achieved strong classification performance with clear convergence in both training and validation loss curves.
+      </p>
+      <div class="result-row">
+        <div>
+          <div class="rl">Test Accuracy</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px">On held-out validation set</div>
+        </div>
+        <div class="rv" style="color:var(--green)">88.32%</div>
+      </div>
+      <div class="result-row">
+        <div>
+          <div class="rl">Disease Classes</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px">Distinct plant disease categories</div>
+        </div>
+        <div class="rv" style="color:var(--teal)">38</div>
+      </div>
+      <div class="result-row">
+        <div>
+          <div class="rl">Training Images</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:3px">PlantVillage dataset (Kaggle)</div>
+        </div>
+        <div class="rv" style="color:var(--amber)">10,849</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="glass" style="padding:20px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:14px">Model Accuracy — Train vs Test</div>
+        <div style="height:200px;position:relative">
+          <canvas id="accuracyChart"></canvas>
+        </div>
+      </div>
+      <div class="glass" style="padding:20px">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:14px">Model Loss — Train vs Test</div>
+        <div style="height:200px;position:relative">
+          <canvas id="lossChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<div class="divider"></div>
+
+<!-- ─────────────── TEAM ─────────────── -->
+<section id="team" class="anim" style="text-align:center">
+  <div class="section-label" style="justify-content:center">05 — Credits</div>
+  <h2 style="color:var(--text-mid);font-size:20px;letter-spacing:0.06em;margin-bottom:40px">Academic Credits</h2>
+  <div class="team-grid">
+    <div class="team-card" style="border-bottom:3px solid var(--green)">
+      <div class="team-avatar" style="background:var(--green-dim);border:1px solid rgba(74,222,128,0.3)">🎓</div>
+      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--green);margin-bottom:6px">Project Guide</div>
+      <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#f1f5f9">Prof. Vivek Singh Sikarwar</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:5px">Dept. of CSE, MUJ</div>
+    </div>
+    <div class="team-card" style="border-bottom:3px solid var(--teal)">
+      <div class="team-avatar" style="background:var(--teal-dim);border:1px solid rgba(45,212,191,0.3)">👨‍💻</div>
+      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--teal);margin-bottom:6px">Team Member</div>
+      <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#f1f5f9">Rehanvir Karkara</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:5px">23FE10CSE00178 &bull; Section I</div>
+    </div>
+  </div>
+
+  <!-- GitHub link card -->
+  <div class="glass-strong" style="padding:24px 32px;margin-top:44px;max-width:680px;margin-left:auto;margin-right:auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+    <div style="text-align:left">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-muted);margin-bottom:6px">Source Code</div>
+      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text)">RehanvirKarkara / CROP-DISEASE-MANAGEMENT-SYSTEM</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px">github.com</div>
+    </div>
+    <a href="https://github.com/RehanvirKarkara/CROP-DISEASE-MANAGEMENT-SYSTEM" target="_blank" class="btn btn-green">
+      ⌥ View on GitHub
+    </a>
+  </div>
+
+  <!-- References -->
+  <div class="glass" style="padding:26px 32px;margin-top:22px;text-align:left;max-width:680px;margin-left:auto;margin-right:auto">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:var(--text-muted);margin-bottom:16px">References</div>
+    <ol class="ref-list">
+      <li>Abdallah Ali, <span>PlantVillage Disease Classification Dataset</span>, Kaggle, 2023. Available: <span style="color:#4ade80">https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset</span></li>
+      <li>Hughes, D. &amp; Salathé, M., <span>"An open access repository of images on plant health"</span>, arXiv:1511.08060, 2015.</li>
+      <li>LeCun, Y. et al., <span>"Deep learning"</span>, <em>Nature</em>, vol. 521, pp. 436–444, 2015. DOI: 10.1038/nature14539</li>
+    </ol>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <p>Manipal University Jaipur</p>
+  <p style="color:#1a2e20;margin-top:4px">Department of Computer Science &amp; Engineering &bull; PBL 2026</p>
+</footer>
+
+<script>
+// TIMER
+var sec=0,tInt=null;
+function startTimer(){
+  tInt=setInterval(function(){
+    sec++;
+    var m=Math.floor(sec/60),s=sec%60;
+    document.getElementById('t-time').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    var el=document.getElementById('timer');
+    if(sec>=480&&sec<600){el.classList.add('timer-warn');}
+    else if(sec>=600){
+      clearInterval(tInt);
+      el.classList.remove('timer-warn');
+      el.classList.add('timer-stop');
+      document.getElementById('t-time').textContent='10:00';
+    }
+  },1000);
+}
+
+// SCROLL FADE
+function initAnim(){
+  if(!window.IntersectionObserver)return;
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';}
+    });
+  },{threshold:0.07});
+  document.querySelectorAll('.anim').forEach(function(el){
+    el.style.opacity='0';el.style.transform='translateY(24px)';
+    el.style.transition='opacity 0.7s ease,transform 0.7s ease';
+    obs.observe(el);
+  });
+}
+
+// CHARTS
+window.addEventListener('load',function(){
+  // ── Accuracy Chart (data from actual training run)
+  var epochLabels=[0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0];
+  var trainAcc=[0.748,0.861,0.921,0.940,0.959,0.966,0.970,0.974,0.977];
+  var testAcc =[0.860,0.861,0.862,0.866,0.872,0.879,0.882,0.884,0.885];
+
+  new Chart(document.getElementById('accuracyChart'),{
+    type:'line',
+    data:{
+      labels:epochLabels,
+      datasets:[
+        {
+          label:'Train',
+          data:trainAcc,
+          borderColor:'#4d8ef0',
+          backgroundColor:'rgba(77,142,240,0.08)',
+          borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#4d8ef0',
+          tension:0.4,fill:true
+        },
+        {
+          label:'Test',
+          data:testAcc,
+          borderColor:'#f5a623',
+          backgroundColor:'rgba(245,166,35,0.06)',
+          borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#f5a623',
+          tension:0.3,fill:true
+        }
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:'#9ca3af',font:{size:10},boxWidth:12,padding:14}},
+        tooltip:{callbacks:{label:function(c){return ' '+c.dataset.label+': '+(c.parsed.y*100).toFixed(1)+'%'}}}
+      },
+      scales:{
+        y:{
+          min:0.72,max:1.00,
+          grid:{color:'rgba(255,255,255,0.05)'},
+          ticks:{color:'#6b7280',font:{size:9},callback:function(v){return (v*100).toFixed(0)+'%'}}
+        },
+        x:{
+          title:{display:true,text:'Epoch',color:'#6b7280',font:{size:9}},
+          grid:{display:false},
+          ticks:{color:'#6b7280',font:{size:9}}
+        }
+      }
+    }
+  });
+
+  // ── Loss Chart (data from actual training run)
+  var trainLoss=[0.820,0.440,0.260,0.185,0.145,0.120,0.105,0.090,0.080];
+  var testLoss =[0.430,0.435,0.440,0.455,0.470,0.490,0.510,0.530,0.550];
+
+  new Chart(document.getElementById('lossChart'),{
+    type:'line',
+    data:{
+      labels:epochLabels,
+      datasets:[
+        {
+          label:'Train',
+          data:trainLoss,
+          borderColor:'#4d8ef0',
+          backgroundColor:'rgba(77,142,240,0.07)',
+          borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#4d8ef0',
+          tension:0.4,fill:true
+        },
+        {
+          label:'Test',
+          data:testLoss,
+          borderColor:'#f5a623',
+          backgroundColor:'rgba(245,166,35,0.05)',
+          borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#f5a623',
+          tension:0.3,fill:true
+        }
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{labels:{color:'#9ca3af',font:{size:10},boxWidth:12,padding:14}},
+        tooltip:{callbacks:{label:function(c){return ' '+c.dataset.label+': '+c.parsed.y.toFixed(3)}}}
+      },
+      scales:{
+        y:{
+          min:0,max:0.90,
+          grid:{color:'rgba(255,255,255,0.05)'},
+          ticks:{color:'#6b7280',font:{size:9},callback:function(v){return v.toFixed(1)}}
+        },
+        x:{
+          title:{display:true,text:'Epoch',color:'#6b7280',font:{size:9}},
+          grid:{display:false},
+          ticks:{color:'#6b7280',font:{size:9}}
+        }
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
